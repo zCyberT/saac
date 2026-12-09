@@ -10,7 +10,7 @@
 <body>
     <header class="dashboard">
         <div class="profile-section">
-            <div class="profile-image">
+            <div class="profile-image" id="profileThumb" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View profile photo larger">
                 <img src="PXL_20260202_105213936_010113.jpg" alt="Isaac Njwau">
             </div>
             <div class="profile-info">
@@ -112,7 +112,11 @@
         <section id="home" class="hero-section">
             <div class="hero-content">
                 <h2>Ready to build Intelligent Systems for Tomorrow</h2>
-                <p class="subtitle">Computer Science • Computer Systems Engineering</p>
+                <p class="subtitle typewriter" id="typewriter">
+                    <span class="sr-only">Computer Science • Computer Systems Engineering</span>
+                    <span class="tw-ghost" aria-hidden="true">Computer Science • Computer Systems Engineering</span>
+                    <span class="tw-live" aria-hidden="true"><span class="tw-text"></span><span class="tw-cursor"></span></span>
+                </p>
                 <p>
                     With a comprehensive background in Computer Science and stream-majored in Computer Systems Engineering, I design and implement sophisticated computing solutions that seamlessly integrate hardware and software. My focus is on creating robust, scalable, and efficient systems that solve real-world challenges.
                 </p>
@@ -311,6 +315,18 @@
         <p>© 2025 Isaac TECH • Computer Scientist • Computer Systems Engineer • Designed with excellence</p>
     </footer>
 
+    <!-- Profile photo lightbox -->
+    <div class="avatar-lightbox" id="avatarLightbox" role="dialog" aria-modal="true" aria-label="Profile photo" hidden>
+        <button class="avatar-lightbox-close" id="avatarLightboxClose" type="button" aria-label="Close photo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <div class="avatar-lightbox-photo" id="avatarLightboxPhoto">
+            <img src="PXL_20260202_105213936_010113.jpg" alt="Isaac Njwau">
+        </div>
+    </div>
+
     <script>
         // Mobile Menu Toggle
         const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
@@ -424,6 +440,168 @@
                 closeMobileMenu();
             }
         });
+
+        // ============================================
+        // Typewriter effect (hero subtitle)
+        // ============================================
+        (function () {
+            const el = document.getElementById('typewriter');
+            if (!el) return;
+
+            const textEl = el.querySelector('.tw-text');
+            const cursorEl = el.querySelector('.tw-cursor');
+            const fullText = el.querySelector('.tw-ghost').textContent.trim();
+
+            // Settings
+            const TYPE_SPEED = 70;     // ms per character while typing
+            const DELETE_SPEED = 35;   // ms per character while deleting
+            const HOLD_FULL = 2200;    // pause once fully typed
+            const HOLD_EMPTY = 500;    // pause once fully deleted
+            const START_DELAY = 600;   // pause before the first character
+            const LOOP = true;         // false = type once and keep the text
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            el.classList.add('tw-ready'); // hides the layout-reserving ghost text
+
+            if (reduceMotion) {
+                textEl.textContent = fullText; // no animation, just show it
+                return;
+            }
+
+            let i = 0;
+            let deleting = false;
+
+            function tick() {
+                textEl.textContent = fullText.slice(0, i);
+
+                let delay;
+                if (!deleting) {
+                    if (i < fullText.length) {
+                        i++;
+                        cursorEl.classList.add('typing');
+                        delay = TYPE_SPEED;
+                    } else {
+                        cursorEl.classList.remove('typing'); // cursor blinks while idle
+                        if (!LOOP) return;
+                        deleting = true;
+                        delay = HOLD_FULL;
+                    }
+                } else {
+                    if (i > 0) {
+                        i--;
+                        cursorEl.classList.add('typing');
+                        delay = DELETE_SPEED;
+                    } else {
+                        cursorEl.classList.remove('typing');
+                        deleting = false;
+                        delay = HOLD_EMPTY;
+                    }
+                }
+                setTimeout(tick, delay);
+            }
+
+            setTimeout(tick, START_DELAY);
+        })();
+
+        // ============================================
+        // Profile photo lightbox
+        // ============================================
+        (function () {
+            const thumb = document.getElementById('profileThumb');
+            const overlay = document.getElementById('avatarLightbox');
+            const photo = document.getElementById('avatarLightboxPhoto');
+            const closeBtn = document.getElementById('avatarLightboxClose');
+            if (!thumb || !overlay || !photo) return;
+
+            const DURATION = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480;
+            const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+            let isOpen = false;
+
+            // Transform that makes the centred photo look like the corner thumbnail
+            function transformFromThumb() {
+                const a = thumb.getBoundingClientRect();
+                const b = photo.getBoundingClientRect();
+                const scale = a.width / b.width;
+                const dx = (a.left + a.width / 2) - (b.left + b.width / 2);
+                const dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+                return `translate(${dx}px, ${dy}px) scale(${scale})`;
+            }
+
+            function openLightbox() {
+                if (isOpen) return;
+                isOpen = true;
+
+                // Lock page scroll without the layout jumping sideways
+                const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+                document.body.style.overflow = 'hidden';
+                if (scrollbar > 0) document.body.style.paddingRight = scrollbar + 'px';
+
+                overlay.hidden = false;
+                photo.getAnimations().forEach(a => a.cancel());
+                const from = transformFromThumb();
+
+                thumb.classList.add('is-lifted');   // the photo "leaves" the corner
+                void overlay.offsetWidth;           // flush so the fade-in transitions
+                overlay.classList.add('is-open');
+
+                photo.animate(
+                    [{ transform: from }, { transform: 'none' }],
+                    { duration: DURATION, easing: EASING }
+                );
+
+                closeBtn.focus({ preventScroll: true });
+            }
+
+            function closeLightbox() {
+                if (!isOpen) return;
+                isOpen = false;
+
+                photo.getAnimations().forEach(a => a.cancel());
+                const to = transformFromThumb();
+
+                overlay.classList.remove('is-open'); // fades the blur out
+
+                const anim = photo.animate(
+                    [{ transform: 'none' }, { transform: to }],
+                    { duration: DURATION, easing: EASING, fill: 'forwards' }
+                );
+
+                anim.finished.then(() => {
+                    if (isOpen) return; // re-opened mid-animation
+                    overlay.hidden = true;
+                    anim.cancel();
+                    // Restore the thumbnail instantly (no fade)
+                    thumb.style.transition = 'none';
+                    thumb.classList.remove('is-lifted');
+                    void thumb.offsetWidth;
+                    thumb.style.transition = '';
+                    document.body.style.overflow = '';
+                    document.body.style.paddingRight = '';
+                    thumb.focus({ preventScroll: true });
+                }).catch(() => { /* animation was cancelled by a re-open */ });
+            }
+
+            thumb.addEventListener('click', openLightbox);
+            thumb.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openLightbox();
+                }
+            });
+
+            overlay.addEventListener('click', closeLightbox);
+            closeBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                closeLightbox();
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (!isOpen) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); } // keep focus inside the dialog
+            });
+        })();
     </script>
 </body>
  </html>
