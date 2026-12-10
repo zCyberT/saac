@@ -527,8 +527,8 @@ body {
 .hero-art {
     /* ---------- EDIT THESE 3 LINES ---------- */
     --hero-art-image: url('hero-coding.jpg'); /* your picture: same folder as the profile photo */
-    --hero-art-blur: 6px;                     /* 0px = sharp, 6px = soft, 15px+ = very blurry */
-    --hero-art-opacity: 0.5;                  /* 0 = invisible, 1 = full strength */
+    --hero-art-blur: 5px;                     /* 0px = sharp, 6px = soft, 15px+ = very blurry */
+    --hero-art-opacity: 0.2;                  /* 0 = invisible, 1 = full strength */
     /* ---------------------------------------- */
 
     position: absolute;
