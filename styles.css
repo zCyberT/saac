@@ -521,16 +521,53 @@ body {
     }
 }
 
-.hero-section::before {
-    content: '';
+/* ============================================
+   Hero picture (the slanted panel on the right)
+   ============================================ */
+.hero-art {
+    /* ---------- EDIT THESE 3 LINES ---------- */
+    --hero-art-image: url('hero-coding.jpg'); /* your picture: same folder as the profile photo */
+    --hero-art-blur: 6px;                     /* 0px = sharp, 6px = soft, 15px+ = very blurry */
+    --hero-art-opacity: 0.5;                  /* 0 = invisible, 1 = full strength */
+    /* ---------------------------------------- */
+
     position: absolute;
     top: 0;
     right: 0;
     width: 50%;
     height: 100%;
+    /* the original pale blue; still what you see if the picture file is missing */
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(37, 99, 235, 0.08) 100%);
     clip-path: polygon(30% 0, 100% 0, 100% 100%, 0% 100%);
     z-index: 0;
+    pointer-events: none;
+}
+
+/* The picture. It is made bigger than the panel so the blurred edges
+   fall outside the slanted shape and never show as a soft border. */
+.hero-art::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--hero-art-blur) * -3);
+    right: calc(var(--hero-art-blur) * -3);
+    bottom: calc(var(--hero-art-blur) * -3);
+    left: calc(var(--hero-art-blur) * -3);
+    background-image: var(--hero-art-image);
+    background-size: cover;
+    background-position: center;
+    filter: blur(var(--hero-art-blur));
+    opacity: var(--hero-art-opacity);
+}
+
+/* Soft white wash so the text on top of the picture stays readable */
+.hero-art::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.35) 55%, rgba(255, 255, 255, 0.1) 100%);
 }
 
 .hero-content {
