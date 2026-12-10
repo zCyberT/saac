@@ -526,7 +526,7 @@ body {
    ============================================ */
 .hero-art {
     /* ---------- EDIT THESE 2 LINES ---------- */
-    --hero-art-blur: 6px;      /* 0px = sharp, 6px = soft, 15px+ = very blurry */
+    --hero-art-blur: 1px;      /* 0px = sharp, 6px = soft, 15px+ = very blurry */
     --hero-art-opacity: 0.5;   /* 0 = invisible, 1 = full strength */
     /* (the list of pictures and the timing are in index.html, near the bottom) */
     /* ---------------------------------------- */
