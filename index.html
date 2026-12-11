@@ -3,9 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        /* Phone detection. Runs before the page is drawn. A phone-sized physical
+           screen gets class "phone" on <html>, which switches on the phone layout
+           in styles.css even when Chrome's "Desktop site" option is ticked (in that
+           mode window.innerWidth is ~980 but screen.width is still the real width). */
+        (function () {
+            try {
+                var small = Math.min(screen.width, screen.height) < 600;
+                var touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+                if (small && touch) document.documentElement.classList.add('phone');
+            } catch (e) {}
+        })();
+    </script>
     <title>Isaac's Portfolio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
     <script>
@@ -401,6 +414,12 @@
     </footer>
 
     <script>
+        /* Turns a pixel size designed for a 16px root into the current root size
+           (phone mode changes the root font size). */
+        function scaled(px) {
+            return px * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+        }
+
         /* Mobile Menu Toggle */
         const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
         const mobileMenuDrawer = document.querySelector('.mobile-menu-drawer');
@@ -437,7 +456,7 @@
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
                 if (target) {
-                    const offset = 100;
+                    const offset = scaled(100);
                     const targetPosition = target.offsetTop - offset;
                     window.scrollTo({
                         top: targetPosition,
@@ -463,7 +482,7 @@
             const dashboard = document.querySelector('.dashboard');
             const currentScroll = window.pageYOffset;
 
-            if (currentScroll > 50) {
+            if (currentScroll > scaled(50)) {
                 dashboard.classList.add('scrolled');
             } else {
                 dashboard.classList.remove('scrolled');
@@ -472,7 +491,7 @@
             /* Update active nav item based on scroll position */
             const sections = document.querySelectorAll('section[id]');
             sections.forEach(section => {
-                const sectionTop = section.offsetTop - 150;
+                const sectionTop = section.offsetTop - scaled(150);
                 const sectionBottom = sectionTop + section.offsetHeight;
                 const sectionId = section.getAttribute('id');
                 
@@ -492,7 +511,7 @@
         /* Intersection Observer for fade-in animations */
         const observerOptions = {
             threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
+            rootMargin: '0px 0px -' + scaled(50) + 'px 0px'
         };
 
         const observer = new IntersectionObserver(function(entries) {
@@ -573,6 +592,9 @@
             var DURATION = (window.matchMedia &&
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 450;
             var MAX_SIZE = 440;
+            function rootScale() {
+                return (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+            }
 
             /* Build the overlay here and attach it straight to the document body, */
             /* so nothing in the page markup can affect it. */
@@ -612,7 +634,7 @@
             function centredBox() {
                 var w = overlay.clientWidth || window.innerWidth;
                 var h = overlay.clientHeight || window.innerHeight;
-                var size = Math.floor(Math.min(w * 0.8, h * 0.7, MAX_SIZE));
+                var size = Math.floor(Math.min(w * 0.8, h * 0.7, MAX_SIZE * rootScale()));
                 return { size: size, left: Math.round((w - size) / 2), top: Math.round((h - size) / 2) };
             }
 
@@ -631,7 +653,7 @@
                 /* 1. start exactly on top of the corner photo */
                 var from = thumbBox();
                 photo.style.transition = 'none';
-                photo.style.borderWidth = '3px';
+                photo.style.borderWidth = '0.1875rem';
                 setBox(photo, from.left, from.top, from.size);
 
                 overlay.classList.add('is-visible');
@@ -642,7 +664,7 @@
                 var to = centredBox();
                 photo.style.transition = DURATION ?
                     'left ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), top ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), width ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), height ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), border-width ' + DURATION + 'ms ease' : 'none';
-                photo.style.borderWidth = '6px';
+                photo.style.borderWidth = '0.375rem';
                 setBox(photo, to.left, to.top, to.size);
                 overlay.classList.add('is-open');
 
@@ -657,7 +679,7 @@
                 var to = thumbBox();               /* where the corner photo is right now */
                 photo.style.transition = DURATION ?
                     'left ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), top ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), width ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), height ' + DURATION + 'ms cubic-bezier(0.22,1,0.36,1), border-width ' + DURATION + 'ms ease' : 'none';
-                photo.style.borderWidth = '3px';
+                photo.style.borderWidth = '0.1875rem';
                 setBox(photo, to.left, to.top, to.size);
                 overlay.classList.remove('is-open');   /* fade the blur out */
 
